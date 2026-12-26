@@ -1,0 +1,33 @@
+# .NET / C#
+Backend/bin/
+Backend/obj/
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+appsettings.Development.json
+
+# Python / ALPR
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.onnx
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local / Scratch / Report Drafts
+.env
+Documents/
+project_context.txt
+*.zip

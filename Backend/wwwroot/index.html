@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bãi Giữ Xe Thông Minh · NTU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css?v=13">
+</head>
+<body>
+  <div id="login" class="login-wrap">
+    <form id="loginForm" class="login-card">
+      <div class="login-brand">
+        <img src="/img/ntu-logo.png" alt="Logo Đại học Nha Trang" class="brand-logo">
+        <div>
+          <p class="eyebrow">TRƯỜNG ĐẠI HỌC NHA TRANG</p>
+          <h1>Bãi Giữ Xe Thông Minh</h1>
+        </div>
+      </div>
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" required value="" autocomplete="username" placeholder="Nhập tài khoản">
+      <label for="password">Mật khẩu</label>
+      <input id="password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu">
+      <label class="remember"><input id="remember" type="checkbox"> Ghi nhớ đăng nhập</label>
+      <button type="submit" class="btn-gold full">Đăng nhập</button>
+      <div id="loginError" class="error"></div>
+    </form>
+  </div>
+
+  <div id="app" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="top-brand" onclick="openPage('dashboard')">
+          <span class="brand-stack"><strong>Bãi Giữ Xe</strong><small>Thông Minh</small></span>
+        </button>
+
+        <nav class="topnav" aria-label="Điều hướng chính">
+          <button type="button" data-page="dashboard" class="active">Tổng quan</button>
+          <button type="button" data-page="lots">Sơ đồ bãi xe</button>
+          <button type="button" data-page="history">Lịch sử</button>
+          <button type="button" data-page="rates">Bảng giá</button>
+          <button type="button" data-page="reports" class="admin-only">Báo cáo ngày</button>
+          <button type="button" data-page="users" class="admin-only">Tài khoản</button>
+        </nav>
+
+        <div class="top-actions">
+          <button id="refresh" type="button" class="icon-circle" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+
+          <span id="alprStatus" class="alpr-pill" title="Trạng thái bộ quét biển số">
+            <span class="dot"></span><span class="alpr-label">Sẵn sàng</span>
+          </span>
+
+          <div class="user-menu-wrap">
+            <button id="userMenuBtn" type="button" class="avatar-btn" title="Tài khoản" aria-haspopup="true" aria-expanded="false">
+              <span class="avatar" id="userAvatar">N</span>
+            </button>
+            <div id="userDropdown" class="user-dropdown hidden">
+              <div class="user-drop-head">
+                <strong id="userName"></strong>
+                <small id="userRole"></small>
+              </div>
+              <button id="changePwdBtn" type="button">Đổi mật khẩu</button>
+              <button id="logout" type="button" class="danger-item">Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <!-- 3 thẻ thao tác chính -->
+      <section class="sheet switcher-sheet">
+        <div class="mode-grid">
+          <button type="button" class="mode-card" data-mode="intake" onclick="openPage('intake')">
+            <span class="mode-ico ico-sage" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </span>
+            <span class="mode-text">
+              <strong>Tiếp nhận xe vào</strong>
+              <small>Quét biển số &amp; cấp vé QR</small>
+            </span>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="tickets" onclick="openPage('tickets')">
+            <span class="mode-ico ico-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M12 10h5M12 14h3"/></svg>
+            </span>
+            <span class="mode-text">
+              <strong>Xe đang gửi hôm nay</strong>
+              <small>Tra cứu nhanh vé &amp; vị trí đỗ</small>
+            </span>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="checkout" onclick="openPage('checkout')">
+            <span class="mode-ico ico-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+            <span class="mode-text">
+              <strong>Trả xe &amp; Thanh toán</strong>
+              <small>Tính phí tự động &amp; in biên lai</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Nội dung từng màn hình -->
+      <section id="page-dashboard" class="sheet page">
+        <div class="section-bar">
+          <div>
+            <h2 id="capacity">Đang tải dữ liệu sức chứa...</h2>
+            <p class="muted small-note">Tỷ lệ lấp đầy hiện tại: <strong id="pct">0%</strong> toàn hệ thống.</p>
+          </div>
+          <div class="bar-actions">
+            <button type="button" class="btn-dark" onclick="openPage('lots')">Xem sơ đồ bãi</button>
+            <button type="button" class="btn-gold" onclick="openPage('intake')">+ Tiếp nhận xe</button>
+          </div>
+        </div>
+        <div id="stats" class="stats-grid"></div>
+        <div class="sub-card">
+          <div class="section-bar compact">
+            <h3>Sức chứa theo từng bãi xe</h3>
+          </div>
+          <div id="lotSummary"></div>
+        </div>
+      </section>
+
+      <section id="page-lots" class="sheet page hidden">
+        <div class="admin-only sub-card mb-18">
+          <div class="section-bar compact">
+            <h2>Danh sách bãi xe</h2>
+            <button type="button" class="btn-gold" onclick="edit('lots')">+ Thêm bãi xe</button>
+          </div>
+          <div id="lotTable"></div>
+        </div>
+
+        <div class="sub-card mb-18">
+          <div class="section-bar compact">
+            <div>
+              <h2>Phân luồng vào / ra theo bãi</h2>
+              <p class="muted small-note">Mỗi bãi có thể quản lý nhiều luồng vào và luồng ra độc lập.</p>
+            </div>
+            <button type="button" class="btn-gold admin-only" onclick="openAddLane()">+ Thêm luồng</button>
+          </div>
+          <div id="laneBoard" class="lane-board"></div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="toolbar-left">
+            <h2>Sơ đồ vị trí đỗ</h2>
+            <p id="slotSummaryLine" class="muted small-note"></p>
+          </div>
+          <div class="toolbar-filters">
+            <select id="lotFilter" class="pill-select" aria-label="Lọc theo bãi">
+              <option value="">Tất cả bãi</option>
+            </select>
+            <select id="typeFilter" class="pill-select" aria-label="Lọc theo loại xe">
+              <option value="">Tất cả loại xe</option>
+            </select>
+            <button type="button" class="btn-gold admin-only" onclick="edit('slots')">+ Thêm vị trí</button>
+          </div>
+        </div>
+        <div id="slotGrid" class="slot-grid"></div>
+      </section>
+
+      <section id="page-intake" class="sheet page hidden">
+        <div class="split-grid">
+          <div class="sub-card">
+            <h2>Tiếp nhận phương tiện</h2>
+            <p class="muted small-note">Tải ảnh chụp biển số (ảnh toàn xe hoặc cận cảnh), hệ thống sẽ tự động khoanh vùng và đọc biển số.</p>
+
+            <label for="inType">Loại phương tiện</label>
+            <select id="inType">
+              <option value="XE_MAY">Xe máy</option>
+              <option value="O_TO">Ô tô</option>
+              <option value="XE_DAP">Xe đạp</option>
+            </select>
+
+            <div id="photoArea" class="upload-box">
+              <label for="photo">Ảnh biển số (JPG, PNG, WEBP, BMP)</label>
+              <input id="photo" type="file" accept="image/*">
+              <div class="upload-actions">
+                <button id="ocrBtn" type="button" class="btn-gold">Quét biển số</button>
+                <span id="ocrMeta" class="muted small-note"></span>
+              </div>
+            </div>
+
+            <label id="identityLabel" for="identity">Biển số (có thể sửa tay)</label>
+            <input id="identity" placeholder="VD: 79N2-123.45 hoặc bấm Quét biển số">
+
+            <div id="candidateWrap" class="candidate-wrap hidden">
+              <span class="cand-title">Gợi ý chọn nhanh:</span>
+              <div id="candidateList" class="cand-list"></div>
+            </div>
+
+            <label for="inLot">Bãi xe tiếp nhận</label>
+            <select id="inLot">
+              <option value="">Tự động chọn bãi phù hợp</option>
+            </select>
+
+            <label for="inLane">Luồng vào</label>
+            <select id="inLane">
+              <option value="">Tự động chọn luồng vào</option>
+            </select>
+
+            <div class="form-actions">
+              <button id="intakeBtn" type="button" class="btn-dark full">Xác nhận và tạo vé</button>
+            </div>
+            <div id="intakeMsg" class="msg-line"></div>
+          </div>
+
+          <div class="side-stack">
+            <div class="sub-card">
+              <h3>Xem trước &amp; Kết quả quét biển số</h3>
+              <div id="previewPlaceholder" class="empty-preview">
+                Chọn ảnh phương tiện rồi bấm <strong>Quét biển số</strong> để xem vùng biển số được khoanh và ảnh cắt cận cảnh tại đây.
+              </div>
+              <img id="photoPreview" class="preview hidden" alt="Ảnh xe tải lên">
+              <div id="alprVisuals" class="alpr-visuals hidden">
+                <div class="alpr-vis-item">
+                  <span class="vis-label">Vùng biển số đã cắt</span>
+                  <img id="cropPreview" class="crop-img" alt="Ảnh biển số đã cắt">
+                </div>
+                <div class="alpr-vis-item">
+                  <span class="vis-label">Ảnh gắn khung nhận diện</span>
+                  <img id="annotatedPreview" class="annotated-img" alt="Ảnh gắn khung biển số">
+                </div>
+              </div>
+            </div>
+            <div id="ticketResult"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-tickets" class="sheet page hidden">
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchTicket" placeholder="Tìm theo mã vé, biển số hoặc mã xe..." aria-label="Tìm vé">
+          </div>
+          <span id="ticketCountLine" class="count-badge">0 xe đang gửi</span>
+        </div>
+        <div id="ticketTable"></div>
+      </section>
+
+      <section id="page-checkout" class="sheet page hidden">
+        <div class="split-grid">
+          <div class="sub-card">
+            <h2>Trả xe và thanh toán</h2>
+            <p class="muted small-note">Nhập mã vé / biển số, hoặc quét nhanh ảnh biển số xe ra để tự động tra cứu và tính tiền.</p>
+
+            <label for="outTicket">Mã vé hoặc Biển số / Mã xe</label>
+            <input id="outTicket" placeholder="Nhập mã vé hoặc biển số (VD: 79N2-123.45)">
+
+            <div class="checkout-tools">
+              <button id="previewBtn" type="button" class="btn-dark">Tra cứu &amp; tính tiền trước</button>
+              <label class="btn-outline file-btn">
+                Quét ảnh biển số ra
+                <input id="outPhoto" type="file" accept="image/*" hidden>
+              </label>
+            </div>
+            <div id="outOcrStatus" class="muted small-note"></div>
+
+            <label for="outLane">Luồng ra</label>
+            <select id="outLane">
+              <option value="">Tự động chọn luồng ra</option>
+            </select>
+
+            <label for="payMethod">Hình thức thanh toán</label>
+            <select id="payMethod">
+              <option>Tiền mặt</option>
+              <option>Chuyển khoản</option>
+            </select>
+
+            <div class="form-actions">
+              <button id="checkoutBtn" type="button" class="btn-gold full">Xác nhận trả xe &amp; thu tiền</button>
+            </div>
+            <div id="checkoutMsg" class="msg-line"></div>
+          </div>
+
+          <div class="side-stack">
+            <div id="checkoutPreview">
+              <div class="sub-card empty-preview">
+                Thông tin tạm tính và biên lai thanh toán sẽ hiển thị tại đây sau khi tra cứu vé.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-history" class="sheet page hidden">
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchHistory" placeholder="Tìm mã vé, biển số, vị trí hoặc ghi chú..." aria-label="Tìm lịch sử">
+          </div>
+          <div class="toolbar-filters">
+            <select id="historyStatus" class="pill-select" aria-label="Lọc trạng thái">
+              <option value="">Tất cả trạng thái</option>
+              <option value="DANG_GUI">Đang gửi</option>
+              <option value="DA_TRA">Đã trả bình thường</option>
+              <option value="HIEU_CHINH_DONG">Hiệu chỉnh đóng (quên quẹt / bỏ xe)</option>
+            </select>
+            <input id="historyDate" type="date" class="pill-date" aria-label="Lọc theo ngày">
+          </div>
+        </div>
+        <div class="section-bar compact">
+          <h2>Lịch sử</h2>
+          <span id="historyCountLine" class="count-badge">0 lượt</span>
+        </div>
+        <div id="historyTable"></div>
+
+      </section>
+
+      <section id="page-rates" class="sheet page hidden">
+        <div class="section-bar compact">
+          <div>
+            <h2>Bảng giá gửi xe</h2>
+            <p id="rateNote" class="muted small-note">Bảng đơn giá gửi xe đang áp dụng theo từng loại phương tiện. Mỗi giờ bắt đầu được tính tròn một giờ.</p>
+          </div>
+        </div>
+        <div id="rateTable"></div>
+      </section>
+
+      <section id="page-reports" class="sheet page hidden">
+        <div class="section-bar compact">
+          <div>
+            <h2>Báo cáo doanh thu trong ngày</h2>
+            <p class="muted small-note">Thống kê số lượt thanh toán, doanh thu và lượng xe vào trong ngày hiện tại.</p>
+          </div>
+        </div>
+        <div id="report"></div>
+      </section>
+
+      <section id="page-users" class="sheet page hidden">
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchUser" placeholder="Tìm theo họ tên hoặc tên đăng nhập..." aria-label="Tìm tài khoản">
+          </div>
+          <button type="button" class="btn-gold" onclick="edit('users')">+ Thêm tài khoản</button>
+        </div>
+        <div id="usersTable"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong>BÃI GIỮ XE THÔNG MINH</strong>
+          <p>Hệ thống quản lý bãi giữ xe thông minh tích hợp nhận diện biển số dành cho đồ án cơ sở ngành.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Vận hành cổng</h4>
+          <a href="#" onclick="openPage('intake');return false">Tiếp nhận xe vào</a>
+          <a href="#" onclick="openPage('tickets');return false">Xe đang gửi</a>
+          <a href="#" onclick="openPage('checkout');return false">Trả xe &amp; Thanh toán</a>
+        </div>
+        <div class="footer-col">
+          <h4>Quản lý bãi</h4>
+          <a href="#" onclick="openPage('dashboard');return false">Tổng quan sức chứa</a>
+          <a href="#" onclick="openPage('lots');return false">Sơ đồ vị trí đỗ</a>
+          <a href="#" onclick="openPage('history');return false">Lịch sử</a>
+          <a href="#" onclick="openPage('rates');return false">Bảng giá gửi xe</a>
+        </div>
+        <div class="footer-col admin-only">
+          <h4>Quản trị</h4>
+          <a href="#" onclick="openPage('reports');return false">Báo cáo doanh thu</a>
+          <a href="#" onclick="openPage('users');return false">Tài khoản nhân sự</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Đồ án Cơ sở ngành · Khoa Công nghệ thông tin · Trường Đại học Nha Trang</span>
+        <span>ASP.NET Core .NET 8 · SQL Server · Nhận diện biển số</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="modal">
+    <form id="editor">
+      <h2 id="heading"></h2>
+      <div id="fields"></div>
+      <p id="formError" class="error" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="document.getElementById('modal').close()">Hủy</button>
+        <button id="save" type="submit" class="btn-gold">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="printSheet" aria-hidden="true"></div>
+  <div id="toast" hidden role="status"></div>
+  <script src="/js/app.js?v=13"></script>
+</body>
+</html>
